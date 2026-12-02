@@ -20,7 +20,6 @@ func (s *PermissionStore) Create(
 			user_id,
 			role_id,
 			department_id,
-			all_perm,
 			create_perm,
 			read_perm,
 			update_perm,
@@ -29,23 +28,13 @@ func (s *PermissionStore) Create(
 			created_by
 		)
 		VALUES (
-			$1,
-			$2,
-			$3,
-			$4,
-			$5,
-			$6,
-			$7,
-			$8,
-			$9,
-			$10
+			$1, $2, $3, $4, $5, $6, $7, $8, $9
 		)
 		RETURNING
 			id,
 			user_id,
 			role_id,
 			department_id,
-			all_perm,
 			create_perm,
 			read_perm,
 			update_perm,
@@ -68,7 +57,6 @@ func (s *PermissionStore) Create(
 		req.UserID,
 		req.RoleID,
 		req.DepartmentID,
-		req.AllPerm,
 		req.CreatePerm,
 		req.ReadPerm,
 		req.UpdatePerm,
@@ -80,7 +68,6 @@ func (s *PermissionStore) Create(
 		&p.UserID,
 		&p.RoleID,
 		&p.DepartmentID,
-		&p.AllPerm,
 		&p.CreatePerm,
 		&p.ReadPerm,
 		&p.UpdatePerm,

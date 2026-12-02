@@ -1,11 +1,13 @@
-CREATE TABLE permission (
+
+BEGIN;
+
+CREATE TABLE public.permission (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 
-    user_id       BIGINT NOT NULL,
-    role_id       BIGINT NOT NULL,
+    user_id BIGINT NOT NULL,
+    role_id BIGINT NOT NULL,
     department_id BIGINT NOT NULL,
 
-    all_perm BOOLEAN NOT NULL DEFAULT FALSE,
     create_perm BOOLEAN NOT NULL DEFAULT FALSE,
     read_perm BOOLEAN NOT NULL DEFAULT FALSE,
     update_perm BOOLEAN NOT NULL DEFAULT FALSE,
@@ -24,26 +26,30 @@ CREATE TABLE permission (
 
     CONSTRAINT fk_permission_user
         FOREIGN KEY (user_id)
-        REFERENCES "user"(id),
+        REFERENCES public."user"(id),
 
     CONSTRAINT fk_permission_role
         FOREIGN KEY (role_id)
-        REFERENCES user_role(id),
+        REFERENCES public.user_role(id),
 
     CONSTRAINT fk_permission_department
         FOREIGN KEY (department_id)
-        REFERENCES department_master(id)
+        REFERENCES public.department_master(id)
 );
 
+-- Unique active permission per user, role and department
 CREATE UNIQUE INDEX uq_permission_user_role_department
-ON permission(user_id, role_id, department_id)
+ON public.permission(user_id, role_id, department_id)
 WHERE is_deleted = FALSE;
 
+-- Indexes
 CREATE INDEX idx_permission_user_id
-ON permission(user_id);
+ON public.permission(user_id);
 
 CREATE INDEX idx_permission_role_id
-ON permission(role_id);
+ON public.permission(role_id);
 
 CREATE INDEX idx_permission_department_id
-ON permission(department_id);
+ON public.permission(department_id);
+
+COMMIT;

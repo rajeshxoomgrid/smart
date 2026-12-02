@@ -13,7 +13,7 @@ type Permission struct {
 	RoleID       int64 `json:"role_id"`
 	DepartmentID int64 `json:"dept_id"`
 
-	AllPerm        bool `json:"all_perm"`
+	// AllPerm        bool `json:"all_perm"`
 	CreatePerm     bool `json:"create_perm"`
 	ReadPerm       bool `json:"read_perm"`
 	UpdatePerm     bool `json:"update_perm"`
@@ -40,7 +40,7 @@ type CreatePermissionRequest struct {
 	RoleID       int64 `json:"role_id" validate:"required"`
 	DepartmentID int64 `json:"dept_id" validate:"required"`
 
-	AllPerm        bool `json:"all_perm"`
+	// AllPerm        bool `json:"all_perm"`
 	CreatePerm     bool `json:"create_perm"`
 	ReadPerm       bool `json:"read_perm"`
 	UpdatePerm     bool `json:"update_perm"`
@@ -59,7 +59,7 @@ type UpdatePermissionRequest struct {
 	RoleID       int64 `json:"role_id" validate:"required"`
 	DepartmentID int64 `json:"dept_id" validate:"required"`
 
-	AllPerm        bool `json:"all_perm"`
+	// AllPerm        bool `json:"all_perm"`
 	CreatePerm     bool `json:"create_perm"`
 	ReadPerm       bool `json:"read_perm"`
 	UpdatePerm     bool `json:"update_perm"`

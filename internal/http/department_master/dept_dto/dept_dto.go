@@ -36,6 +36,7 @@ type Department struct {
 
 type CreateDepartmentRequest struct {
 	Department string `json:"department"`
+	// TenantID   int64  `json:"tenant_id"`
 }
 
 type CreateDepartmentRequestSuper struct {
