@@ -1,9 +1,14 @@
+
+-- ============================================================
+-- CREATE USER TABLE
+-- ============================================================
+
 CREATE TABLE IF NOT EXISTS "user" (
+
     id BIGSERIAL PRIMARY KEY,
 
     tenant_id BIGINT NOT NULL,
     role_id BIGINT NOT NULL,
-    dept_id BIGINT NOT NULL,
 
     employee_id VARCHAR(100) NOT NULL,
     user_name VARCHAR(150) NOT NULL,
@@ -33,33 +38,67 @@ CREATE TABLE IF NOT EXISTS "user" (
     CONSTRAINT fk_user_role
         FOREIGN KEY (role_id)
         REFERENCES user_role(id)
-        ON DELETE CASCADE,
-
-    CONSTRAINT fk_user_dept
-        FOREIGN KEY (dept_id)
-        REFERENCES department_master(id)
         ON DELETE CASCADE
+
 );
 
--- Automatically update updated_at
-DROP TRIGGER IF EXISTS trg_update_user_updated_at ON "user";
+
+-- ============================================================
+-- UPDATED_AT TRIGGER
+-- ============================================================
+
+DROP TRIGGER IF EXISTS
+    trg_update_user_updated_at
+ON "user";
 
 CREATE TRIGGER trg_update_user_updated_at
 BEFORE UPDATE ON "user"
 FOR EACH ROW
 EXECUTE FUNCTION update_updated_at_column();
 
--- Unique active employee ID per tenant (case-insensitive)
-CREATE UNIQUE INDEX IF NOT EXISTS uix_user_employee_active
-    ON "user" (tenant_id, LOWER(employee_id))
-    WHERE is_deleted = FALSE;
 
--- Unique active email per tenant (case-insensitive)
-CREATE UNIQUE INDEX IF NOT EXISTS uix_user_email_active
-    ON "user" (tenant_id, LOWER(email))
-    WHERE is_deleted = FALSE
-      AND email IS NOT NULL;
+-- ============================================================
+-- UNIQUE ACTIVE EMPLOYEE ID PER TENANT
+-- Case-insensitive
+-- ============================================================
 
--- Tenant-wise user filtering
-CREATE INDEX IF NOT EXISTS idx_user_active
-    ON "user" (tenant_id, is_deleted, is_active);
+CREATE UNIQUE INDEX IF NOT EXISTS
+    uix_user_employee_active
+ON "user" (
+    tenant_id,
+    LOWER(employee_id)
+)
+WHERE is_deleted = FALSE;
+
+
+-- ============================================================
+-- UNIQUE ACTIVE EMAIL PER TENANT
+-- Case-insensitive
+-- ============================================================
+
+CREATE UNIQUE INDEX IF NOT EXISTS
+    uix_user_email_active
+ON "user" (
+    tenant_id,
+    LOWER(email)
+)
+WHERE is_deleted = FALSE
+  AND email IS NOT NULL;
+
+
+-- ============================================================
+-- TENANT-WISE USER FILTERING
+-- ============================================================
+
+CREATE INDEX IF NOT EXISTS
+    idx_user_active
+ON "user" (
+    tenant_id,
+    is_deleted,
+    is_active
+);
+
+
+-- ============================================================
+-- END
+-- ============================================================
