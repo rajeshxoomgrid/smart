@@ -263,10 +263,6 @@ func (s *Service) CreateSuperUserTx(
 		return 0, fmt.Errorf("invalid role ID")
 	}
 
-	if deptID <= 0 {
-		return 0, fmt.Errorf("invalid department ID")
-	}
-
 	createdBy := int64(1)
 
 	hashedPassword, err := utils.HashPassword(dto.Password)
@@ -277,7 +273,6 @@ func (s *Service) CreateSuperUserTx(
 	req := UserCreateRequest{
 		TenantID:   tenantID,
 		RoleID:     roleID,
-		DeptID:     deptID,
 		EmployeeID: dto.EmployeeID,
 		UserName:   dto.UserName,
 		Phone:      dto.Phone,
