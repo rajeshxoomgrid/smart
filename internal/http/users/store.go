@@ -281,7 +281,6 @@ func (s *Store) CreateSuperAdminTx(
         (
             tenant_id,
             role_id,
-            dept_id,
             employee_id,
             user_name,
             phone,
@@ -290,7 +289,7 @@ func (s *Store) CreateSuperAdminTx(
             created_by,
             updated_by
         )
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
         RETURNING id
     `
 
@@ -301,7 +300,6 @@ func (s *Store) CreateSuperAdminTx(
 		query,
 		dto.TenantID,
 		dto.RoleID,
-		dto.DeptID,
 		dto.EmployeeID,
 		dto.UserName,
 		dto.Phone,

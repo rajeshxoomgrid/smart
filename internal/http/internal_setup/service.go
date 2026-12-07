@@ -205,7 +205,7 @@ func (s *Service) SetupSuperAdmin(
 		tx,
 		tenantID,
 		roleID,
-		deptID,
+		// deptID,
 		userReq,
 	)
 	if err != nil {

@@ -247,7 +247,7 @@ func (s *Service) CreateSuperUserTx(
 	tx *sql.Tx,
 	tenantID int64,
 	roleID int64,
-	deptID int64,
+	// deptID int64,
 	dto UserSuperRequest,
 ) (int64, error) {
 
