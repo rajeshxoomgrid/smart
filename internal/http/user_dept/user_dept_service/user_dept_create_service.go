@@ -21,7 +21,7 @@ func (s *UserDeptService) CreateUserDeptService(ctx context.Context, req userdep
 
 	tx, err := s.UserDeptStore.BeginTx(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("Begin tranaction:%w,err")
+		return nil, fmt.Errorf("Begin tranaction:%w", err)
 	}
 
 	defer tx.Rollback()
