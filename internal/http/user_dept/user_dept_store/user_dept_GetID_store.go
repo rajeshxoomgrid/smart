@@ -2,7 +2,6 @@ package userdeptstore
 
 import (
 	"context"
-	"database/sql"
 
 	userdeptdto "github.com/rajeshbond/smart/internal/http/user_dept/user_dept_dto"
 )
@@ -14,7 +13,6 @@ import (
 
 func (s *UserDeptStore) GetByID(
 	ctx context.Context,
-	db *sql.DB,
 	tenantID int64,
 	id int64,
 ) (*userdeptdto.UserDeptResponseDTO, error) {
@@ -28,7 +26,7 @@ func (s *UserDeptStore) GetByID(
     `
 
 	return scanUserDept(
-		db.QueryRowContext(
+		s.db.QueryRowContext(
 			ctx,
 			query,
 			tenantID,
