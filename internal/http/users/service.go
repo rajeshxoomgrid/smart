@@ -343,7 +343,7 @@ func (s *Service) CreateTenantUser(ctx context.Context, claims *auth.UserClaims,
 
 	// Duplicate check
 
-	exists, err := s.Store.IsEmployeeExist(ctx, req.EmployeeID, req.TenantID)
+	exists, err := s.Store.IsEmployeeExist(ctx, req.EmployeeID, claims.TenantID)
 	if err != nil {
 		return nil, err
 	}
@@ -362,7 +362,7 @@ func (s *Service) CreateTenantUser(ctx context.Context, claims *auth.UserClaims,
 	req.CreatedBy = &claims.UserID
 	req.UpdatedBy = &claims.UserID
 
-	user, err := s.Store.CreateTenantUser(ctx, req)
+	user, err := s.Store.CreateTenantUser(ctx, req, claims.TenantID)
 
 	if err != nil {
 		return nil, err

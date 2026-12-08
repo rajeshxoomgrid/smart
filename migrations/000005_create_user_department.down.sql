@@ -16,7 +16,7 @@ ON public.user_department;
 
 
 -- ============================================================
--- 2. DROP USER DEPARTMENT TABLE
+-- 2. DROP TABLE
 -- ============================================================
 
 DROP TABLE IF EXISTS public.user_department CASCADE;
@@ -24,6 +24,7 @@ DROP TABLE IF EXISTS public.user_department CASCADE;
 
 -- ============================================================
 -- 3. DROP SUPPORTING INDEX
+-- Only if it is exclusively owned by this migration.
 -- ============================================================
 
 DROP INDEX IF EXISTS

@@ -57,6 +57,7 @@ func (h *Handler) CreateTenantAdmin(w http.ResponseWriter, r *http.Request) {
 
 	if !makeTenantAdmin {
 		response.Error(w, http.StatusUnauthorized, response.NotAuthorized)
+		fmt.Println("===============================================================================================================")
 		return
 	}
 
@@ -146,7 +147,6 @@ func (h *Handler) Test1(w http.ResponseWriter, r *http.Request) {
 
 // 4. Create Tenant User (Users for Tenants)
 func (h *Handler) CreateTenantUser(w http.ResponseWriter, r *http.Request) {
-	// fmt.Println("888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888888")
 	ctx := r.Context()
 	defer r.Body.Close()
 
@@ -170,10 +170,10 @@ func (h *Handler) CreateTenantUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if claims.TenantID != req.TenantID {
-		response.Error(w, http.StatusForbidden, "Not allowed for this tenant")
-		return
-	}
+	// if claims.TenantID != req.TenantID {
+	// 	response.Error(w, http.StatusForbidden, "Not allowed for this tenant")
+	// 	return
+	// }
 
 	// Call Service
 

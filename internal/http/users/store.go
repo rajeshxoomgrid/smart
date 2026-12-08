@@ -441,13 +441,12 @@ func (s *Store) CreateSuperAdminTx(
 // 	return &resp, nil
 // }
 
-func (s *Store) CreateTenantUser(ctx context.Context, dto *CreateTenantUserRequest) (*CreateUserResponse, error) {
+func (s *Store) CreateTenantUser(ctx context.Context, dto *CreateTenantUserRequest, tenant_id int64) (*CreateUserResponse, error) {
 
 	query := `
 	INSERT INTO public."user"
 	(
 		tenant_id,
-		dept_id,
 		role_id,
 		employee_id,
 		user_name,
@@ -458,11 +457,10 @@ func (s *Store) CreateTenantUser(ctx context.Context, dto *CreateTenantUserReque
 		updated_by
 	)
 	VALUES
-		($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+		($1,$2,$3,$4,$5,$6,$7,$8,$9)
 	RETURNING
 		id,
 		tenant_id,
-		dept_id,
 		role_id,
 		employee_id,
 		user_name,
@@ -485,8 +483,7 @@ func (s *Store) CreateTenantUser(ctx context.Context, dto *CreateTenantUserReque
 	err := s.db.QueryRowContext(
 		ctx,
 		query,
-		dto.TenantID,
-		dto.DeptID,
+		tenant_id,
 		dto.RoleID,
 		dto.EmployeeID,
 		dto.UserName,
@@ -498,7 +495,6 @@ func (s *Store) CreateTenantUser(ctx context.Context, dto *CreateTenantUserReque
 	).Scan(
 		&resp.ID,
 		&resp.TenantID,
-		&resp.DeptID,
 		&resp.RoleID,
 		&resp.EmployeeID,
 		&resp.UserName,

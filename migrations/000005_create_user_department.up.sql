@@ -1,6 +1,6 @@
 
 -- ============================================================
--- CREATE USER DEPARTMENT
+-- CREATE USER DEPARTMENT WITH PERMISSIONS
 -- UP MIGRATION
 -- ============================================================
 
@@ -9,7 +9,6 @@ BEGIN;
 -- ============================================================
 -- 1. SUPPORTING UNIQUE INDEX
 -- Required for composite foreign key.
--- Existing department_master table.
 -- ============================================================
 
 CREATE UNIQUE INDEX IF NOT EXISTS
@@ -32,17 +31,41 @@ CREATE TABLE IF NOT EXISTS public.user_department (
     user_id BIGINT NOT NULL,
     department_id BIGINT NOT NULL,
 
+    -- ========================================================
+    -- PERMISSION FLAGS
+    -- ========================================================
+
+    create_perm BOOLEAN NOT NULL DEFAULT FALSE,
+    read_perm BOOLEAN NOT NULL DEFAULT FALSE,
+    update_perm BOOLEAN NOT NULL DEFAULT FALSE,
+    delete_perm BOOLEAN NOT NULL DEFAULT FALSE,
+
+    temp_update_permission BOOLEAN NOT NULL DEFAULT FALSE,
+    super_permission BOOLEAN NOT NULL DEFAULT FALSE,
+
+    -- ========================================================
+    -- AUDIT COLUMNS
+    -- ========================================================
+
     created_by BIGINT,
     updated_by BIGINT,
     deleted_by BIGINT,
 
-    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
-
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    -- ========================================================
+    -- SOFT DELETE
+    -- ========================================================
+
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
     deleted_at TIMESTAMPTZ,
 
-    -- Department must belong to the same tenant
+    -- ========================================================
+    -- FOREIGN KEY
+    -- Department must belong to the same tenant.
+    -- ========================================================
+
     CONSTRAINT fk_user_department_department
         FOREIGN KEY (tenant_id, department_id)
         REFERENCES public.department_master (tenant_id, id)
@@ -52,12 +75,10 @@ CREATE TABLE IF NOT EXISTS public.user_department (
 
 
 -- ============================================================
--- 3. REQUIRED UNIQUE INDEX FOR PERMISSION FOREIGN KEY
+-- 3. REQUIRED UNIQUE INDEX
 --
--- Permission references these four columns:
--- tenant_id, id, user_id, department_id
---
--- PostgreSQL requires an exact unique key.
+-- Retained for any other tables that need to reference
+-- this user-department assignment using a composite FK.
 -- ============================================================
 
 CREATE UNIQUE INDEX IF NOT EXISTS
@@ -71,10 +92,10 @@ ON public.user_department (
 
 
 -- ============================================================
--- 4. UNIQUE ACTIVE USER + DEPARTMENT PER TENANT
+-- 4. UNIQUE ACTIVE USER + DEPARTMENT
 --
 -- Same user can have multiple departments.
--- Duplicate active department assignment is NOT allowed.
+-- Duplicate active assignment is NOT allowed.
 -- Deleted assignments can be recreated.
 -- ============================================================
 
@@ -96,16 +117,13 @@ CREATE INDEX IF NOT EXISTS
     idx_user_department_tenant
 ON public.user_department (tenant_id);
 
-
 CREATE INDEX IF NOT EXISTS
     idx_user_department_user
 ON public.user_department (tenant_id, user_id);
 
-
 CREATE INDEX IF NOT EXISTS
     idx_user_department_department
 ON public.user_department (tenant_id, department_id);
-
 
 CREATE INDEX IF NOT EXISTS
     idx_user_department_is_deleted
