@@ -35,7 +35,6 @@ import (
 	shiftslot "github.com/rajeshbond/smart/internal/http/shift_slot"
 	"github.com/rajeshbond/smart/internal/http/tenant"
 	tenantshifts "github.com/rajeshbond/smart/internal/http/tenant_shifts"
-	userdepartment "github.com/rajeshbond/smart/internal/http/user_department"
 	userrole "github.com/rajeshbond/smart/internal/http/user_role"
 	"github.com/rajeshbond/smart/internal/http/users"
 	httpSwagger "github.com/swaggo/http-swagger"
@@ -118,12 +117,12 @@ func NewRouter(app *App) http.Handler {
 
 	// User Department
 
-	userDepartmentModule := userdepartment.NewUserDeptModule(
-		app.DB.SQLDB,
-		tokenAuth,
-	)
+	// userDepartmentModule := .NewUserDeptModule(
+	// 	app.DB.SQLDB,
+	// 	tokenAuth,
+	// )
 
-	r.Mount("/udept", userDepartmentModule.Router())
+	// r.Mount("/udept", userDepartmentModule.Router())
 
 	//3. Users
 	usersModule := users.NewModule(app.DB.SQLDB, tokenAuth, userRoleModule.Service, tenantModule.Service, departmentModule.DeptService)
