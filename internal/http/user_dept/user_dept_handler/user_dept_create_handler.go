@@ -29,7 +29,7 @@ func (h *UserDeptHandler) CreateUserDeptHandler(w http.ResponseWriter, r *http.R
 
 	role := claims.Role
 
-	if auth.IsTenatAdminRole(role) {
+	if !auth.IsTenatAdminRole(role) {
 		response.Error(w, http.StatusUnauthorized, response.NotAuthorized)
 		return
 	}

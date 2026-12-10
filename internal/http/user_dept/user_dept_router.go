@@ -25,8 +25,8 @@ func (m *UserDeptModule) Router() chi.Router {
 		r.Use(auth.Authenticator(tokenAuth))
 		r.Use(auth.UserContextInjector)
 		// Create User Tenant
-		r.Post("/", m.UserDeptHandler.CreateUserDeptHandler)
-		r.Get("/", m.UserDeptHandler.ListCreateUserHandler)
+		r.Post("/createdept", m.UserDeptHandler.CreateUserDeptHandler)
+		r.Get("/list", m.UserDeptHandler.ListCreateUserHandler)
 		r.Get("/{id}", m.UserDeptHandler.GetByIDUserDeptHandler)
 		r.Put("/{id}", m.UserDeptHandler.UpdateUserDeptHandler)
 		r.Delete("/{id}", m.UserDeptHandler.DeleteUserDeptHandler)

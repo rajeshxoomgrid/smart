@@ -117,7 +117,7 @@ func IsTenatAdminRole(reqRole string) bool {
 	}
 
 	_, ok := allowedRoles[reqRole]
-	fmt.Println("Bool value", ok)
+	// fmt.Println("Bool value", ok)
 	return ok
 }
 
