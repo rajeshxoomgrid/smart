@@ -1,6 +1,10 @@
 package users
 
-import "time"
+import (
+	"time"
+
+	userdeptdto "github.com/rajeshbond/smart/internal/http/user_dept/user_dept_dto"
+)
 
 type UserSuperRequest struct {
 	EmployeeID string  `json:"employee_id"`
@@ -122,4 +126,14 @@ type ResetPasswordRequest struct {
 
 type ResetPasswordResponse struct {
 	Message string `json:"message"`
+}
+
+type NewUserCreationRequest struct {
+	User     UserCreateRequest
+	UserDept userdeptdto.CreateUserDeptDTO
+}
+
+type NewUserResponse struct {
+	User             UserResponseDTO
+	UserDeptResponse userdeptdto.UserDeptResponseDTO
 }
