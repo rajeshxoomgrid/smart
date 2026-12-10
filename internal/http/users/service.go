@@ -31,18 +31,20 @@ import (
 )
 
 type Service struct {
-	Store          *Store
-	RoleProvider   RoleProvider
-	TenantProvider TenantProvider
-	DeptProvider   DeptProvider
+	Store            *Store
+	RoleProvider     RoleProvider
+	TenantProvider   TenantProvider
+	DeptProvider     DeptProvider
+	UserDeptProvider UserDeptProvider
 }
 
-func NewService(store *Store, roleProvider RoleProvider, tenantProvider TenantProvider, deptProvide DeptProvider) *Service {
+func NewService(store *Store, roleProvider RoleProvider, tenantProvider TenantProvider, deptProvide DeptProvider, userDeptProvider UserDeptProvider) *Service {
 	return &Service{
-		Store:          store,
-		RoleProvider:   roleProvider,
-		TenantProvider: tenantProvider,
-		DeptProvider:   deptProvide,
+		Store:            store,
+		RoleProvider:     roleProvider,
+		TenantProvider:   tenantProvider,
+		DeptProvider:     deptProvide,
+		UserDeptProvider: userDeptProvider,
 	}
 }
 

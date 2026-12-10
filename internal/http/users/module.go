@@ -13,13 +13,14 @@ type Module struct {
 	tokenAuth *jwtauth.JWTAuth
 }
 
-func NewModule(db *sql.DB, tokenAuth *jwtauth.JWTAuth, roleProvider RoleProvider, tenantProvide TenantProvider, deptProvide DeptProvider) *Module {
+func NewModule(db *sql.DB, tokenAuth *jwtauth.JWTAuth, roleProvider RoleProvider, tenantProvide TenantProvider, deptProvide DeptProvider, userDeptProvide UserDeptProvider) *Module {
 	store := NewStore(db)
-	service := NewService(store, roleProvider, tenantProvide, deptProvide)
+	service := NewService(store, roleProvider, tenantProvide, deptProvide, userDeptProvide)
 	handler := NewHandler(service, tokenAuth)
 
 	return &Module{
-		store:     store,
+		store: store,
+
 		service:   service,
 		Handler:   handler,
 		tokenAuth: tokenAuth,

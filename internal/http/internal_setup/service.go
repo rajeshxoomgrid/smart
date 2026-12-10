@@ -9,16 +9,18 @@ import (
 	deptdto "github.com/rajeshbond/smart/internal/http/department_master/dept_dto"
 	deptservice "github.com/rajeshbond/smart/internal/http/department_master/dept_service"
 	"github.com/rajeshbond/smart/internal/http/tenant"
+	userdeptservice "github.com/rajeshbond/smart/internal/http/user_dept/user_dept_service"
 	userrole "github.com/rajeshbond/smart/internal/http/user_role"
 	"github.com/rajeshbond/smart/internal/http/users"
 )
 
 type Service struct {
-	db            *sql.DB
-	tenantService *tenant.Service
-	deptService   *deptservice.DeptService
-	roleService   *userrole.Service
-	userService   *users.Service
+	db              *sql.DB
+	tenantService   *tenant.Service
+	deptService     *deptservice.DeptService
+	roleService     *userrole.Service
+	userService     *users.Service
+	UserDeptService *userdeptservice.UserDeptService
 }
 
 func NewService(
@@ -27,13 +29,15 @@ func NewService(
 	deptService *deptservice.DeptService,
 	roleService *userrole.Service,
 	userService *users.Service,
+	userDeptService *userdeptservice.UserDeptService,
 ) *Service {
 	return &Service{
-		db:            db,
-		tenantService: tenantService,
-		deptService:   deptService,
-		roleService:   roleService,
-		userService:   userService,
+		db:              db,
+		tenantService:   tenantService,
+		deptService:     deptService,
+		roleService:     roleService,
+		userService:     userService,
+		UserDeptService: userDeptService,
 	}
 }
 

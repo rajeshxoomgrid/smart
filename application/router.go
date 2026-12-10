@@ -123,7 +123,7 @@ func NewRouter(app *App) http.Handler {
 	r.Mount("/udept", userDepartmentModule.Router())
 
 	//3. Users
-	usersModule := users.NewModule(app.DB.SQLDB, tokenAuth, userRoleModule.Service, tenantModule.Service, departmentModule.DeptService)
+	usersModule := users.NewModule(app.DB.SQLDB, tokenAuth, userRoleModule.Service, tenantModule.Service, departmentModule.DeptService, userDepartmentModule.UserDeptStore)
 	r.Mount("/users", usersModule.Router())
 
 	// Tenant shift
