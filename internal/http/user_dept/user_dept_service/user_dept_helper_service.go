@@ -10,6 +10,7 @@ func hasUpdatedFields(req userdeptdto.UpdateUserDeptDTO) bool {
 		req.ReadPerm != nil ||
 		req.UpdatePerm != nil ||
 		req.DeletePerm != nil ||
+		req.View != nil ||
 		req.TempUpdatePermission != nil ||
 		req.SuperPermission != nil
 }

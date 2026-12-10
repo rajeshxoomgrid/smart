@@ -8,11 +8,11 @@ type UserDeptResponseDTO struct {
 	UserID       int64 `json:"user_id"`
 	DepartmentID int64 `json:"department_id"`
 
-	CreatePerm bool `json:"create_perm"`
-	ReadPerm   bool `json:"read_perm"`
-	UpdatePerm bool `json:"update_perm"`
-	DeletePerm bool `json:"delete_perm"`
-
+	CreatePerm           bool `json:"create_perm"`
+	ReadPerm             bool `json:"read_perm"`
+	UpdatePerm           bool `json:"update_perm"`
+	DeletePerm           bool `json:"delete_perm"`
+	View                 bool `json:"view"`
 	TempUpdatePermission bool `json:"temp_update_permission"`
 	SuperPermission      bool `json:"super_permission"`
 

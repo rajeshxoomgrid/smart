@@ -27,11 +27,12 @@ func (s *UserDeptStore) UpdateUserDept(
             read_perm = COALESCE($2::BOOLEAN, read_perm),
             update_perm = COALESCE($3::BOOLEAN, update_perm),
             delete_perm = COALESCE($4::BOOLEAN, delete_perm),
-            temp_update_permission = COALESCE($5::BOOLEAN, temp_update_permission),
-            super_permission = COALESCE($6::BOOLEAN, super_permission),
-            updated_by = $7
+			view = COALESCE($5::BOOLEAN, view),
+            temp_update_permission = COALESCE($6::BOOLEAN, temp_update_permission),
+            super_permission = COALESCE($7::BOOLEAN, super_permission),
+            updated_by = $8
         WHERE tenant_id = $8
-          AND id = $9
+          AND id = $10
           AND is_deleted = FALSE
         RETURNING ` + selectColumns
 
@@ -42,6 +43,7 @@ func (s *UserDeptStore) UpdateUserDept(
 		req.ReadPerm,
 		req.UpdatePerm,
 		req.DeletePerm,
+		req.View,
 		req.TempUpdatePermission,
 		req.SuperPermission,
 		actorID,

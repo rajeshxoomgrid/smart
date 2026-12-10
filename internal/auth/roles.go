@@ -109,8 +109,11 @@ func IsTenatAdminRole(reqRole string) bool {
 	allowedRoles := map[string]struct{}{
 		"tenantadmin": {},
 		"superadmin":  {},
-		// "tenantadmin": {},
-		"tenantowner": {},
+		"admin":       {},
+		"plant head":  {},
+		// "ceo":{},
+		// "director":{},
+
 	}
 
 	_, ok := allowedRoles[reqRole]

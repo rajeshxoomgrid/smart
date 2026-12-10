@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS public.user_department (
     read_perm BOOLEAN NOT NULL DEFAULT FALSE,
     update_perm BOOLEAN NOT NULL DEFAULT FALSE,
     delete_perm BOOLEAN NOT NULL DEFAULT FALSE,
+    view BOOLEAN NOT NULL DEFAULT FALSE,
 
     temp_update_permission BOOLEAN NOT NULL DEFAULT FALSE,
     super_permission BOOLEAN NOT NULL DEFAULT FALSE,

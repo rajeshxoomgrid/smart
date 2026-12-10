@@ -15,6 +15,7 @@ const selectColumns = `
     read_perm,
     update_perm,
     delete_perm,
+    view,
     temp_update_permission,
     super_permission,
     created_by,
@@ -44,6 +45,7 @@ func scanUserDept(
 		&data.ReadPerm,
 		&data.UpdatePerm,
 		&data.DeletePerm,
+		&data.View,
 		&data.TempUpdatePermission,
 		&data.SuperPermission,
 		&data.CreatedBy,
@@ -70,9 +72,10 @@ const createQuery = `
             read_perm,
             update_perm,
             delete_perm,
+            view,
             temp_update_permission,
             super_permission,
             created_by
         )
-        VALUES ($1,$2,$3,$4,$5,$67,$8,$9,$10)
+        VALUES ($1,$2,$3,$4,$5,$67,$8,$9,$10,$11)
         RETURNING `

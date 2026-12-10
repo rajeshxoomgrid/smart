@@ -32,6 +32,7 @@ func (s *UserDeptStore) CreateUserDeptStoreTx(
 		boolValue(req.ReadPerm),
 		boolValue(req.UpdatePerm),
 		boolValue(req.DeletePerm),
+		boolValue(req.View),
 		boolValue(req.TempUpdatePermission),
 		boolValue(req.SuperPermission),
 		actorID,
