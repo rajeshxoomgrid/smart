@@ -40,6 +40,14 @@ func NewStore(db *sql.DB) *Store {
 	return &Store{db: db}
 }
 
+func (s *Store) BeginTx(
+	ctx context.Context,
+) (*sql.Tx, error) {
+	return s.db.BeginTx(ctx, &sql.TxOptions{
+		Isolation: sql.LevelReadCommitted,
+	})
+}
+
 // 1.Create User
 
 func (s *Store) CreateUser(ctx context.Context, dto UserCreateRequest) (*User, error) {
@@ -602,37 +610,108 @@ func (s *Store) VerifyTenantUser(ctx context.Context, employeeID string, tenantI
 	return true, nil
 }
 
-// func (s *Store) VerifyTenantUser(ctx context.Context, employeeID string, tenantID, userID int64) (bool, error) {
+// Create Tenant User TX
 
-// 	query := `
-// 	UPDATE "user"
-// 	SET is_verified = true
-// 	updated_by = $3,
-// 	updates_at = NOW(),
-// 	WHERE employee_id = $1
-// 	AND tenant_id = $2
-// 	AND is_deleted = false
-// 	`
+// ============================================================
+// CREATE TENANT USER
+// TRANSACTION BASED
+// ============================================================
 
-// 	result, err := s.db.ExecContext(ctx, query, employeeID, tenantID, userID)
-// 	if err != nil {
-// 		return false, err
-// 	}
+func (s *Store) CreateTenantUserStoreTx(ctx context.Context, tx *sql.Tx, dto User, tenantID, actorID int64) (*UserResponseDTO, error) {
 
-// 	resultRowsAffected, err := result.RowsAffected()
-// 	if err != nil {
-// 		return false, nil
-// 	}
+	if tx == nil {
+		return nil, fmt.Errorf("transaction is required")
+	}
 
-// 	// If no rows updated -> not found or already deleetd
+	query := `
+        INSERT INTO public."user"
+        (
+            tenant_id,
+            role_id,
+            employee_id,
+            user_name,
+            phone,
+            email,
+            password,
+            created_by,
+            updated_by
+        )
+        VALUES
+        ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+        RETURNING
+            id,
+            tenant_id,
+            role_id,
+            employee_id,
+            user_name,
+            phone,
+            email,
+            is_verified,
+            is_active,
+            created_by,
+            updated_by,
+            created_at,
+            updated_at
 
-// 	if resultRowsAffected == 0 {
-// 		return false, err
-// 	}
+		`
 
-// 	return true, nil
+	var resp UserResponseDTO
+	var phone sql.NullString
+	var email sql.NullString
+	var createdBy sql.NullInt64
+	var updatedBy sql.NullInt64
 
-// }
+	err := tx.QueryRowContext(
+		ctx,
+		query,
+		tenantID,
+		dto.RoleID,
+		dto.EmployeeID,
+		dto.UserName,
+		dto.Phone,
+		dto.Email,
+		dto.Password,
+		actorID,
+		actorID,
+	).Scan(
+		&resp.ID,
+		&resp.TenantID,
+		&resp.RoleID,
+		&resp.EmployeeID,
+		&resp.UserName,
+		&phone,
+		&email,
+		&resp.IsVerified,
+		&resp.IsActive,
+		&createdBy,
+		&updatedBy,
+		&resp.CreatedAt,
+		&resp.UpdatedAt,
+	)
+
+	if err != nil {
+		return nil, fmt.Errorf("create tenant user: %w", err)
+	}
+
+	if phone.Valid {
+		resp.Phone = &phone.String
+	}
+
+	if email.Valid {
+		resp.Email = &email.String
+	}
+
+	if createdBy.Valid {
+		resp.CreatedBy = &createdBy.Int64
+	}
+
+	if updatedBy.Valid {
+		resp.UpdatedBy = &updatedBy.Int64
+	}
+
+	return &resp, nil
+
+}
 
 // 10. Get Verification Status
 func (s *Store) GetVerificationStatus(ctx context.Context, employeeID string, tenantID int64) (bool, bool, error) {

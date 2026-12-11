@@ -28,8 +28,8 @@ type UserCreateRequest struct {
 }
 type CreateTenantUserRequest struct {
 	// TenantID   int64   `json:"tenant_id" validate:"required"`
-	RoleID     int64   `json:"role_id" validate:"required"`
-	DeptID     int64   `json:"dept_id" validate:"required"`
+	RoleID int64 `json:"role_id" validate:"required"`
+	// DeptID     int64   `json:"dept_id" validate:"required"`
 	EmployeeID string  `json:"employee_id" validate:"required"`
 	UserName   string  `json:"user_name" validate:"required"`
 	Phone      *string `json:"phone"`
@@ -129,8 +129,8 @@ type ResetPasswordResponse struct {
 }
 
 type NewUserCreationRequest struct {
-	User     UserCreateRequest
-	UserDept userdeptdto.CreateUserDeptDTO
+	User     UserCreateRequest             `json:"user"`
+	UserDept userdeptdto.CreateUserDeptDTO `json:"user_dept"`
 }
 
 type NewUserResponse struct {

@@ -388,3 +388,68 @@ func (h *Handler) ResetUserPassword(w http.ResponseWriter, r *http.Request) {
 
 	response.JSON(w, http.StatusOK, resp)
 }
+
+func (h *Handler) CreateTenantUserHandler(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+	ctx := r.Context()
+	defer r.Body.Close()
+
+	// 1. Authentication
+	claims, ok := auth.GetUserClaimsFromContext(ctx)
+	if !ok {
+		response.Error(w, http.StatusUnauthorized, response.NotAuthorized)
+		return
+	}
+
+	// 2. Authorization
+	if !auth.IsTenatAdminRole(claims.Role) {
+		response.Error(
+			w,
+			http.StatusForbidden,
+			"Permission not allowed. Only Tenant Admin can create users.",
+		)
+		return
+	}
+
+	// 3. Content-Type check
+	if r.Header.Get("Content-Type") != "application/json" {
+		response.Error(w, http.StatusUnsupportedMediaType, "Content-Type must be application/json")
+		return
+	}
+
+	// 4. Decode request
+	var req NewUserCreationRequest
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		response.JSON(w, http.StatusBadRequest, response.InvalidRequestBody)
+		return
+	}
+
+	// 5. Debug (remove after testing)
+	fmt.Printf("USER: %+v\n", req.User)
+	fmt.Printf("USER DEPT: %+v\n", req.UserDept)
+	fmt.Printf("DEPARTMENT ID: %d\n", req.UserDept.DepartmentID)
+
+	// 6. Validate department ID
+	if req.UserDept.DepartmentID <= 0 {
+		response.Error(w, http.StatusBadRequest, "department ID is required")
+		return
+	}
+
+	// 7. Call service
+	resp, err := h.Service.CreateTenantUserServiceTx(
+		ctx,
+		claims,
+		&req,
+	)
+
+	if err != nil {
+		response.JSON(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	// 8. Success
+	response.JSON(w, http.StatusCreated, resp)
+}

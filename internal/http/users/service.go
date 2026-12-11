@@ -28,6 +28,7 @@ import (
 	"github.com/rajeshbond/smart/cmd/service"
 	"github.com/rajeshbond/smart/internal/auth"
 	"github.com/rajeshbond/smart/internal/common/utils"
+	userdeptdto "github.com/rajeshbond/smart/internal/http/user_dept/user_dept_dto"
 )
 
 type Service struct {
@@ -244,14 +245,7 @@ func (ser *Service) LoginUser(ctx context.Context, req LoginRequest) (*LoginResp
 // 3. Create Super User - Corrected
 
 // Create Super Admin User inside an existing transaction.
-func (s *Service) CreateSuperUserTx(
-	ctx context.Context,
-	tx *sql.Tx,
-	tenantID int64,
-	roleID int64,
-	// deptID int64,
-	dto UserSuperRequest,
-) (int64, error) {
+func (s *Service) CreateSuperUserTx(ctx context.Context, tx *sql.Tx, tenantID int64, roleID int64, dto UserSuperRequest) (int64, error) {
 
 	if tx == nil {
 		return 0, fmt.Errorf("transaction is required")
@@ -286,29 +280,6 @@ func (s *Service) CreateSuperUserTx(
 
 	return s.Store.CreateSuperAdminTx(ctx, tx, req)
 }
-
-// func (s *Service) CreateSuperUserTx(ctx context.Context, tx *sql.Tx, tenantID int64, roleID int64, dto UserSuperRequest) (int64, error) {
-// 	createdBy := int64(1)
-// 	hasshedPassword, err := utils.HashPassword(dto.Password)
-// 	if err != nil {
-// 		return 0, err
-// 	}
-// 	req := UserCreateRequest{
-// 		TenantID:   tenantID,
-// 		RoleID:     roleID,
-// 		DeptID: ,
-// 		EmployeeID: dto.EmployeeID,
-// 		UserName:   dto.UserName,
-// 		Phone:      dto.Phone,
-// 		Email:      dto.Email,
-// 		Password:   hasshedPassword,
-// 		CreatedBy:  &createdBy,
-// 		UpdatedBy:  &createdBy,
-// 	}
-
-// 	return s.Store.CreateSuperAdminTx(ctx, tx, req)
-
-// }
 
 // 4. Create Tenant User
 func (s *Service) CreateTenantUser(ctx context.Context, claims *auth.UserClaims, req *CreateTenantUserRequest) (*CreateUserResponse, error) {
@@ -639,6 +610,186 @@ func (ser *Service) ResetPassword(ctx context.Context, req ResetPasswordRequest,
 
 	return &ResetPasswordResponse{
 		Message: "password reset successfully",
+	}, nil
+
+}
+
+// ============================================================
+// CREATE TENANT USER WITH DEPARTMENT PERMISSIONS
+// ============================================================
+
+func (s *Service) CreateTenantUserServiceTx(ctx context.Context, claims *auth.UserClaims, req *NewUserCreationRequest) (*NewUserResponse, error) {
+	// ------------------------------------------------
+	// 1. Basic validation
+	// ------------------------------------------------
+
+	if claims == nil {
+		return nil, errors.New("unauthorized user")
+	}
+
+	if req == nil {
+		return nil, errors.New("invalid request")
+	}
+
+	if strings.TrimSpace(req.User.EmployeeID) == "" {
+		return nil, ErrEmployeeIDReqyured
+	}
+
+	if strings.TrimSpace(req.User.UserName) == "" {
+		return nil, errors.New("user name is required")
+	}
+
+	if strings.TrimSpace(req.User.Password) == "" {
+		return nil, errors.New("password is required")
+	}
+
+	if req.User.RoleID <= 0 {
+		return nil, errors.New("invalid role ID")
+	}
+
+	if req.UserDept.DepartmentID <= 0 {
+		return nil, errors.New("department ID is required")
+	}
+
+	// ------------------------------------------------
+	// 2. Authorization
+	// ------------------------------------------------
+
+	if err := auth.ValidateTenantAccess(
+		claims.Role,
+		claims.EmployeeID,
+		req.User.EmployeeID,
+	); err != nil {
+		return nil, err
+	}
+
+	// ------------------------------------------------
+	// 3. Role validation
+	// ------------------------------------------------
+
+	reqRole, err := s.RoleProvider.GetRoleNameByID(
+		ctx,
+		req.User.RoleID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := auth.TenantRoleCheck(reqRole); err != nil {
+		return nil, err
+	}
+	// ------------------------------------------------
+	// 4. Duplicate employee check
+	// ------------------------------------------------
+
+	exists, err := s.Store.IsEmployeeExist(
+		ctx,
+		req.User.EmployeeID,
+		claims.TenantID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	if exists {
+		return nil, ErrUserAlreadyExistForThisTenant
+	}
+
+	// ------------------------------------------------
+	// 5. Password hashing
+	// ------------------------------------------------
+
+	hashedPassword, err := utils.HashPassword(req.User.Password)
+	if err != nil {
+		return nil, err
+	}
+
+	// Never store the original password.
+	req.User.Password = hashedPassword
+
+	// ------------------------------------------------
+	// 6. Set tenant and audit information from claims
+	// ------------------------------------------------
+
+	actorID := claims.UserID
+
+	// req.User.TenantID = claims.TenantID
+	req.User.CreatedBy = &actorID
+	req.User.UpdatedBy = &actorID
+
+	// ------------------------------------------------
+	// 7. Begin transaction
+	// ------------------------------------------------
+
+	tx, err := s.Store.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	defer tx.Rollback()
+
+	// ------------------------------------------------
+	// 8. Convert UserCreateRequest into User
+	// ------------------------------------------------
+
+	user := User{
+		TenantID:   claims.TenantID,
+		RoleID:     req.User.RoleID,
+		EmployeeID: req.User.EmployeeID,
+		UserName:   req.User.UserName,
+		Phone:      req.User.Phone,
+		Email:      req.User.Email,
+		Password:   hashedPassword,
+		CreatedBy:  &actorID,
+		UpdatedBy:  &actorID,
+	}
+
+	userResponse, err := s.Store.CreateTenantUserStoreTx(
+		ctx,
+		tx,
+		user,
+		claims.TenantID,
+		claims.UserID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	// ------------------------------------------------
+	// 10. Assign generated user ID
+	// ------------------------------------------------
+
+	req.UserDept.UserID = userResponse.ID
+
+	userDeptRequest := userdeptdto.CreateUserDeptDTO{
+		UserID:               userResponse.ID,
+		DepartmentID:         req.UserDept.DepartmentID,
+		CreatePerm:           req.UserDept.CreatePerm,
+		ReadPerm:             req.UserDept.ReadPerm,
+		UpdatePerm:           req.UserDept.UpdatePerm,
+		DeletePerm:           req.UserDept.DeletePerm,
+		View:                 req.UserDept.View,
+		TempUpdatePermission: req.UserDept.TempUpdatePermission,
+		SuperPermission:      req.UserDept.SuperPermission,
+	}
+
+	userDeptResponse, err := s.UserDeptProvider.CreateUserDeptStoreTx(ctx, tx, claims.TenantID, claims.UserID, userDeptRequest)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+
+	// ------------------------------------------------
+	// 12. Return combined response
+	// ------------------------------------------------
+
+	return &NewUserResponse{
+		User:             *userResponse,
+		UserDeptResponse: *userDeptResponse,
 	}, nil
 
 }
