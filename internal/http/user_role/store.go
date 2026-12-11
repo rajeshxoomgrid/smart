@@ -99,158 +99,6 @@ func (s *Store) Create(
 	return &role, nil
 }
 
-// func (s *Store) Create(
-// 	ctx context.Context,
-// 	userRole string,
-// 	tenantID int64,
-// 	userID int64,
-// ) (*UserRoleResponseDTO, error) {
-
-// 	userRole = strings.ToLower(strings.TrimSpace(userRole))
-
-// 	if userRole == "" {
-// 		return nil, fmt.Errorf("user role is required")
-// 	}
-
-// 	query := `
-// 		INSERT INTO user_role (
-// 			user_role,
-// 			tenant_id,
-// 			created_by,
-// 			updated_by
-// 		)
-// 		VALUES ($1, $2, $3, $3)
-// 		ON CONFLICT (user_role, tenant_id) DO NOTHING
-// 		RETURNING
-// 			id,
-// 			user_role,
-// 			tenant_id,
-// 			created_by,
-// 			updated_by,
-// 			created_at,
-// 			updated_at
-// 	`
-
-// 	var role UserRoleResponseDTO
-
-// 	err := s.db.QueryRowContext(
-// 		ctx,
-// 		query,
-// 		userRole,
-// 		tenantID,
-// 		userID,
-// 	).Scan(
-// 		&role.ID,
-// 		&role.UserRole,
-// 		&role.TenantID,
-// 		&role.CreatedBy,
-// 		&role.UpdatedBy,
-// 		&role.CreatedAt,
-// 		&role.UpdatedAt,
-// 	)
-
-// 	if err != nil {
-// 		if errors.Is(err, sql.ErrNoRows) {
-// 			return nil, fmt.Errorf("role already exists for this tenant")
-// 		}
-
-// 		return nil, err
-// 	}
-
-// 	return &role, nil
-// }
-
-// func (s *Store) Create(
-// 	ctx context.Context,
-// 	user_role string,
-// 	tenantID int64,
-// 	userID int64,
-// ) (*UserRoleResponseDTO, error) {
-
-// 	user_role = strings.ToLower(strings.TrimSpace(user_role))
-
-// 	if user_role == "" {
-// 		return nil, fmt.Errorf("user role is required")
-// 	}
-
-// 	query := `
-// 		INSERT INTO user_role (
-// 			user_role,
-// 			tenant_id,
-// 			created_by,
-// 			updated_by
-// 		)
-// 		VALUES ($1, $2, $3, $3)
-// 		ON CONFLICT (user_role) DO NOTHING
-// 		RETURNING
-// 			id,
-// 			user_role,
-// 			tenant_id,
-// 			created_by,
-// 			updated_by,
-// 			created_at,
-// 			updated_at
-// 	`
-
-// 	var role UserRoleResponseDTO
-
-// 	err := s.db.QueryRowContext(
-// 		ctx,
-// 		query,
-// 		user_role,
-// 		tenantID,
-// 		userID,
-// 	).Scan(
-// 		&role.ID,
-// 		&role.UserRole,
-// 		&role.TenantID,
-// 		&role.CreatedBy,
-// 		&role.UpdatedBy,
-// 		&role.CreatedAt,
-// 		&role.UpdatedAt,
-// 	)
-
-// 	if err != nil {
-// 		if errors.Is(err, sql.ErrNoRows) {
-// 			return nil, fmt.Errorf("role already exists")
-// 		}
-
-// 		return nil, err
-// 	}
-
-// 	return &role, nil
-// }
-
-// func (s *Store) Create(ctx context.Context, user_role string, tenantID int64, userID int64) (*UserRoleResponseDTO, error) {
-
-// 	query := `
-// 	INSERT INTO user_role (user_role,tenant_id ,created_by, updated_by)
-// 	VALUES ($1,$2 $3, $3)
-// 	ON CONFLICT (user_role) DO NOTHING
-// 	RETURNING id, user_role,tenant_id ,created_by, updated_by, created_at, updated_at
-// 	`
-
-// 	role := UserRoleResponseDTO
-// 	err := s.db.QueryRowContext(
-// 		ctx,
-// 		query,
-// 		strings.ToLower(user_role),
-// 		tenantID,
-// 		userID).
-// 		Scan(&role.ID, &role.UserRole, &role.TenantID, &role.CreatedBy, &role.UpdatedBy, &role.CreatedAt, &role.UpdatedAt)
-
-// 	if err != nil {
-
-// 		if err == sql.ErrNoRows {
-// 			return nil, fmt.Errorf("role already exists ")
-// 		}
-
-// 		return nil, err
-// 	}
-
-// 	return role, nil
-// }
-
 // 2. GetRoleIDByName
 func (s *Store) GetRoleIDByName(ctx context.Context, roleName string, tenantID int64) (int64, error) {
 	query := `
@@ -427,40 +275,6 @@ func (s *Store) GetTheUserNameByID(
 	return roleName, nil
 }
 
-// func (s *Store) CreateRoleSuperTx(ctx context.Context, tx *sql.Tx,tenant_id int64,dto CreateUserRoleDTO) (int64, error) {
-// 	query := `
-// 		INSERT INTO "user_role" (tenant_id,user_role,created_by,updated_by)
-// 		VALUES($1,$2,$3,$4)
-// 		RETURNING id
-// 	`
-// 	var roleID int64
-
-// 	err := tx.QueryRowContext(
-// 		ctx,
-// 		query,
-// 		tenant_id,
-// 		strings.ToLower(dto.UserRole),
-// 		dto.CreatedBy,
-// 		dto.UpdatedBy,
-// 	).Scan(&roleID)
-
-// 	if err != nil {
-
-// 		// Handle duplicate key error
-// 		if pqErr, ok := err.(*pq.Error); ok {
-// 			if pqErr.Code == "23505" {
-// 				return 0, errors.New("role already exists")
-// 			}
-// 		}
-
-// 		return 0, err
-
-// 	}
-
-// 	return roleID, nil
-
-// }
-
 // 5. Role present in DB
 
 func (s *Store) RoleInDB(ctx context.Context, roleName string) (bool, error) {
@@ -479,4 +293,68 @@ func (s *Store) RoleInDB(ctx context.Context, roleName string) (bool, error) {
 	}
 
 	return exists, nil
+}
+
+// Get All the Role for the Tenant
+
+func (s *Store) GetRolesByTenant(
+	ctx context.Context,
+	tenantID int64,
+) ([]UserRoleResponseDTO, error) {
+
+	//
+
+	query := `
+    SELECT
+        id,
+        tenant_id,
+        user_role,
+        created_by,
+        updated_by,
+        created_at,
+        updated_at
+    FROM public.user_role
+    WHERE tenant_id = $1
+      AND LOWER(TRIM(user_role)) NOT IN (
+          'superadmin',
+          'director',
+		  'plant head',
+          'ceo',
+          'tenantadmin'
+      )
+    ORDER BY id ASC
+`
+
+	rows, err := s.db.QueryContext(ctx, query, tenantID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get tenant roles: %w", err)
+	}
+	defer rows.Close()
+
+	roles := make([]UserRoleResponseDTO, 0)
+
+	for rows.Next() {
+		var role UserRoleResponseDTO
+
+		err := rows.Scan(
+			&role.ID,
+			&role.TenantID,
+			&role.UserRole,
+			&role.CreatedBy,
+			&role.UpdatedBy,
+			&role.CreatedAt,
+			&role.UpdatedAt,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("failed to scan tenant role: %w", err)
+		}
+
+		roles = append(roles, role)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("failed to iterate tenant roles: %w", err)
+	}
+
+	return roles, nil
 }

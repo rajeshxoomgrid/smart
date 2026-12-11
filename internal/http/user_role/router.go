@@ -41,6 +41,7 @@ func (m *Module) Router() chi.Router {
 		r.Post("/createrolesuper", m.Handler.CreateUserRoleBySuper)
 		r.Get("/{tenantID}/{roleIDstr}", m.Handler.GetUserRoleIDByName)
 		r.Get("/{tenantID}/{roleID}", m.Handler.GetTheUserNameByID)
+		r.Get("/tenant/list", m.Handler.GetRolesByTenant)
 		r.Post("/delete", m.Handler.DeleteUserRole)
 		// r.Post("/test", m.Handler.TestRole1)
 	})

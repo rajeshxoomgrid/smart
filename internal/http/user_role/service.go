@@ -3,6 +3,7 @@ package userrole
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -132,4 +133,16 @@ func (s *Service) GetUserRoleIDByName(ctx context.Context, roleID, tenantID int6
 	}
 
 	return s.store.GetTheUserNameByID(ctx, roleID, tenantID)
+}
+
+func (s *Service) GetRolesByTenant(
+	ctx context.Context,
+	tenantID int64,
+) ([]UserRoleResponseDTO, error) {
+
+	if tenantID <= 0 {
+		return nil, errors.New("valid tenant ID is required")
+	}
+
+	return s.store.GetRolesByTenant(ctx, tenantID)
 }

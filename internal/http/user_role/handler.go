@@ -246,3 +246,33 @@ func (h *Handler) DeleteUserRole(w http.ResponseWriter, r *http.Request) {
 		"message": "User role deleted successfully",
 	})
 }
+
+func (h *Handler) GetRolesByTenant(w http.ResponseWriter, r *http.Request) {
+
+	ctx := r.Context()
+
+	// 1. Get authenticated user claims
+	claims, ok := auth.GetUserClaimsFromContext(ctx)
+	if !ok {
+		response.Error(w, http.StatusUnauthorized, response.NotAuthorized)
+		return
+	}
+
+	// 2. Get tenant ID from JWT claims
+	tenantID := claims.TenantID
+
+	if tenantID <= 0 {
+		response.Error(w, http.StatusBadRequest, "Invalid tenant ID")
+		return
+	}
+
+	// 3. Get roles
+	roles, err := h.service.GetRolesByTenant(ctx, tenantID)
+	if err != nil {
+		response.Error(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	// 4. Response
+	response.JSON(w, http.StatusOK, roles)
+}
