@@ -231,7 +231,11 @@ func (h *Handler) VerifyTenantUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response.JSON(w, http.StatusOK, "user verified sucessfully ")
+	response.JSON(w, http.StatusOK, map[string]interface{}{
+		"status": "user verified",
+
+		"user": req.EmployeeID,
+	})
 
 }
 
