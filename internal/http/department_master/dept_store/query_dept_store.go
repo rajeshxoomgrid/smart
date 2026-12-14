@@ -155,5 +155,6 @@ const queryListDepartments = `
     WHERE tenant_id = $1
       AND is_deleted = false
       AND LOWER(department) != 'systemadmin'  
-    ORDER BY department ASC
+      AND LOWER(department) != 'all'  
+      ORDER BY department ASC
 `
