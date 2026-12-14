@@ -1,6 +1,7 @@
 package userdepthandler
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -23,8 +24,13 @@ func (h *UserDeptHandler) ListCreateUserHandler(w http.ResponseWriter, r *http.R
 
 	role := claims.Role
 
-	if auth.IsTenatAdminRole(role) {
+	fmt.Println("==============================================================")
+	fmt.Println(claims.Role)
+	fmt.Println("==============================================================")
+
+	if !auth.IsTenatAdminRole(role) {
 		response.Error(w, http.StatusUnauthorized, response.NotAuthorized)
+		fmt.Println("==============================================================")
 		return
 	}
 
