@@ -389,11 +389,11 @@ func (s *Service) VerifyTenantUser(ctx context.Context, claims *auth.UserClaims,
 	if err != nil {
 		return err
 	}
-	userRole, err := s.RoleProvider.GetRoleNameByID(ctx, user.RoleID)
+	// userRole, err := s.RoleProvider.GetRoleNameByID(ctx, user.RoleID)
 
-	if err != nil {
-		return err
-	}
+	fmt.Println("===============================================================")
+	fmt.Println("Service--------------------------")
+	fmt.Println("===============================================================")
 
 	if user.IsDeleted {
 		return ErrUserDeleted
@@ -404,18 +404,17 @@ func (s *Service) VerifyTenantUser(ctx context.Context, claims *auth.UserClaims,
 	}
 
 	// ✅ Auth check
-	if err := auth.ValidateTenantAccess(
-		claims.Role,
-		claims.EmployeeID,
-		employeeID,
-	); err != nil {
-		return err
-	}
+	// if err := auth.ValidateTenantAccess(
+	// 	claims.Role,
+	// 	claims.EmployeeID,
+	// 	employeeID,
+	// ); err != nil {
+	// 	return err
+	// }
 
 	// ✅ Basic validation
 
-	if (claims.Role == "superadmin" || claims.Role == "admin") || (userRole == "tenantadmin" || claims.Role == "tenantowner") {
-		fmt.Println("tenant admin")
+	if auth.IsTenatAdminRole(claims.Role) {
 		updated, err := s.Store.VerifyTenantUser(ctx, employeeID, tenantID, claims.UserID)
 		if err != nil {
 			return err
@@ -426,26 +425,11 @@ func (s *Service) VerifyTenantUser(ctx context.Context, claims *auth.UserClaims,
 		}
 
 		return nil
-	}
 
-	if claims.Role == "tenantadmin" {
-
-		if claims.TenantID != user.TenantID {
-			return ErrTenantIDMismatched
-		}
-		updated, err := s.Store.VerifyTenantUser(ctx, employeeID, tenantID, claims.UserID)
-		if err != nil {
-			return err
-		}
-
-		if !updated {
-			return errors.New("verification failed")
-		}
-
-		return nil
 	}
 
 	return ErrUnauthorized
+	// return nil
 }
 
 // 8. Delete Tenant User

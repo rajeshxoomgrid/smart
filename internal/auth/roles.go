@@ -111,7 +111,7 @@ func IsTenatAdminRole(reqRole string) bool {
 		"superadmin":  {},
 		"admin":       {},
 		"plant head":  {},
-		// "ceo":{},
+		"ceo":         {},
 		// "director":{},
 
 	}
