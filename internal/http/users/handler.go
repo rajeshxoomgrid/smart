@@ -203,6 +203,15 @@ func (h *Handler) VerifyTenantUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !auth.IsTenatAdminRole(claims.Role) {
+		response.Error(w, http.StatusForbidden, "Permisson not allowed , only tenant Admin can perform operations...")
+		return
+	}
+	if !ok {
+		response.Error(w, http.StatusUnauthorized, response.NotAuthorized)
+		return
+	}
+
 	// Pasrse request
 	var req VerifyTenantRequest
 
@@ -456,4 +465,61 @@ func (h *Handler) CreateTenantUserHandler(
 
 	// 8. Success
 	response.JSON(w, http.StatusCreated, resp)
+}
+
+func (h *Handler) VerifyOnlyTenantUser(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	defer r.Body.Close()
+
+	// Extraxt claims
+
+	claims, ok := auth.GetUserClaimsFromContext(ctx)
+	if !ok {
+		response.Error(w, http.StatusUnauthorized, response.NotAuthorized)
+		return
+	}
+
+	if !auth.IsTenatAdminRole(claims.Role) {
+		response.Error(w, http.StatusForbidden, "Permisson not allowed , only tenant Admin can perform operations...")
+		return
+	}
+	if !ok {
+		response.Error(w, http.StatusUnauthorized, response.NotAuthorized)
+		return
+	}
+
+	// Pasrse request
+	var req VerifyOnlyTenantRequest
+
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		response.JSON(w, http.StatusBadRequest, response.ErrInvalidRequest)
+		return
+	}
+
+	// call service
+
+	err := h.Service.VerifyTenantUser(ctx, claims, req.EmployeeID, claims.TenantID)
+
+	// Better error handleing (optional but recommended)
+	if err != nil {
+
+		// 🔥 Better error handling (optional but recommended)
+		switch err.Error() {
+		case "user not found":
+			response.JSON(w, http.StatusNotFound, err.Error())
+		case "user already verified":
+			response.JSON(w, http.StatusConflict, err.Error())
+		default:
+			response.JSON(w, http.StatusBadRequest, err.Error())
+		}
+
+		return
+	}
+
+	response.JSON(w, http.StatusOK, map[string]interface{}{
+		"status": "user verified",
+
+		"user": req.EmployeeID,
+	})
+
 }

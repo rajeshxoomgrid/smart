@@ -31,6 +31,7 @@ func (m *Module) Router() chi.Router {
 		r.Post("/createuserdept", m.Handler.CreateTenantUserHandler)
 		r.Post("/resetpass", m.Handler.ResetUserPassword)
 		r.Patch("/verifyuser", m.Handler.VerifyTenantUser)
+		r.Patch("/verifytenantuser", m.Handler.VerifyOnlyTenantUser)
 		r.Delete("/deleteuser/{tenant_id}/user/{employee_id}", m.Handler.DeleteTenantUser)
 		r.Get("/unverifieduser", m.Handler.GetUnVerifiedTenantUser)
 		r.Get("/allusers", m.Handler.GetAllTenantUsers)

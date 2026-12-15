@@ -115,6 +115,10 @@ type VerifyTenantRequest struct {
 	TenantID   int64  `json:"tenant_id"`
 }
 
+type VerifyOnlyTenantRequest struct {
+	EmployeeID string `json:"employee_id"`
+}
+
 // Reset the password Request
 
 type ResetPasswordRequest struct {
