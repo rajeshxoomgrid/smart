@@ -635,37 +635,6 @@ func (s *Service) CreateTenantUserServiceTx(ctx context.Context, claims *auth.Us
 		return nil, errors.New("department ID is required")
 	}
 
-	// ------------------------------------------------
-	// 2. Authorization
-	// ------------------------------------------------
-
-	if err := auth.ValidateTenantAccess(
-		claims.Role,
-		claims.EmployeeID,
-		req.User.EmployeeID,
-	); err != nil {
-		return nil, err
-	}
-
-	// ------------------------------------------------
-	// 3. Role validation
-	// ------------------------------------------------
-
-	reqRole, err := s.RoleProvider.GetRoleNameByID(
-		ctx,
-		req.User.RoleID,
-	)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := auth.TenantRoleCheck(reqRole); err != nil {
-		return nil, err
-	}
-	// ------------------------------------------------
-	// 4. Duplicate employee check
-	// ------------------------------------------------
-
 	exists, err := s.Store.IsEmployeeExist(
 		ctx,
 		req.User.EmployeeID,
@@ -680,7 +649,7 @@ func (s *Service) CreateTenantUserServiceTx(ctx context.Context, claims *auth.Us
 	}
 
 	// ------------------------------------------------
-	// 5. Password hashing
+	// 2. Password hashing
 	// ------------------------------------------------
 
 	hashedPassword, err := utils.HashPassword(req.User.Password)
@@ -692,7 +661,7 @@ func (s *Service) CreateTenantUserServiceTx(ctx context.Context, claims *auth.Us
 	req.User.Password = hashedPassword
 
 	// ------------------------------------------------
-	// 6. Set tenant and audit information from claims
+	// 3. Set tenant and audit information from claims
 	// ------------------------------------------------
 
 	actorID := claims.UserID
@@ -702,7 +671,7 @@ func (s *Service) CreateTenantUserServiceTx(ctx context.Context, claims *auth.Us
 	req.User.UpdatedBy = &actorID
 
 	// ------------------------------------------------
-	// 7. Begin transaction
+	// 4. Begin transaction
 	// ------------------------------------------------
 
 	tx, err := s.Store.db.BeginTx(ctx, nil)
@@ -713,7 +682,7 @@ func (s *Service) CreateTenantUserServiceTx(ctx context.Context, claims *auth.Us
 	defer tx.Rollback()
 
 	// ------------------------------------------------
-	// 8. Convert UserCreateRequest into User
+	// 5. Convert UserCreateRequest into User
 	// ------------------------------------------------
 
 	user := User{
@@ -740,7 +709,7 @@ func (s *Service) CreateTenantUserServiceTx(ctx context.Context, claims *auth.Us
 	}
 
 	// ------------------------------------------------
-	// 10. Assign generated user ID
+	// 6. Assign generated user ID
 	// ------------------------------------------------
 
 	req.UserDept.UserID = userResponse.ID
@@ -768,7 +737,7 @@ func (s *Service) CreateTenantUserServiceTx(ctx context.Context, claims *auth.Us
 	}
 
 	// ------------------------------------------------
-	// 12. Return combined response
+	// 7. Return combined response
 	// ------------------------------------------------
 
 	return &NewUserResponse{

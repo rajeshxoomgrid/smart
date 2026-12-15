@@ -441,9 +441,9 @@ func (h *Handler) CreateTenantUserHandler(
 	}
 
 	// 5. Debug (remove after testing)
-	fmt.Printf("USER: %+v\n", req.User)
-	fmt.Printf("USER DEPT: %+v\n", req.UserDept)
-	fmt.Printf("DEPARTMENT ID: %d\n", req.UserDept.DepartmentID)
+	// fmt.Printf("USER: %+v\n", req.User)
+	// fmt.Printf("USER DEPT: %+v\n", req.UserDept)
+	// fmt.Printf("DEPARTMENT ID: %d\n", req.UserDept.DepartmentID)
 
 	// 6. Validate department ID
 	if req.UserDept.DepartmentID <= 0 {
