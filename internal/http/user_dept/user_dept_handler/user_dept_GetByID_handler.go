@@ -2,6 +2,7 @@ package userdepthandler
 
 import (
 	"database/sql"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -28,13 +29,15 @@ func (h *UserDeptHandler) GetByIDUserDeptHandler(w http.ResponseWriter, r *http.
 
 	role := claims.Role
 
-	if auth.IsTenatAdminRole(role) {
+	if !auth.IsTenatAdminRole(role) {
 		response.Error(w, http.StatusUnauthorized, response.NotAuthorized)
 		return
 	}
 
 	// 2. Get ID from URL
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
+
+	fmt.Println("=======================================", id)
 	if err != nil || id <= 0 {
 		response.Error(w, http.StatusBadRequest, "Invalid user department ID")
 		return
