@@ -30,6 +30,8 @@ func (h *DeptHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// if claims.TenantID
+
 	// Permission check
 	if !permission.CanCreateDeprtment(claims.Role) {
 		response.Error(

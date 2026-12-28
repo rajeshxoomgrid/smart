@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/go-chi/chi"
+	"github.com/go-chi/chi/v5"
 	"github.com/rajeshbond/smart/internal/auth"
 	"github.com/rajeshbond/smart/internal/common/response"
 )
@@ -35,11 +35,23 @@ func (h *UserDeptHandler) GetByIDUserDeptHandler(w http.ResponseWriter, r *http.
 	}
 
 	// 2. Get ID from URL
+
+	// idStr := chi.URLParam(r, "id")
+
+	// fmt.Println("============Id from the url ===========================", idStr)
+
+	// // Convert ID to int64
+	// id, err := strconv.ParseInt(idStr, 10, 64)
 	id, err := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 
-	fmt.Println("=======================================", id)
+	fmt.Println("============Id from the url ===========================", id)
+
 	if err != nil || id <= 0 {
-		response.Error(w, http.StatusBadRequest, "Invalid user department ID")
+		response.Error(
+			w,
+			http.StatusBadRequest,
+			"invalid department id",
+		)
 		return
 	}
 
