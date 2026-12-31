@@ -19,8 +19,7 @@ func NewModule(db *sql.DB, tokenAuth *jwtauth.JWTAuth, roleProvider RoleProvider
 	handler := NewHandler(service, tokenAuth)
 
 	return &Module{
-		store: store,
-
+		store:     store,
 		service:   service,
 		Handler:   handler,
 		tokenAuth: tokenAuth,
