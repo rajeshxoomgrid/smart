@@ -9,4 +9,5 @@ import (
 
 type UserDeptProvider interface {
 	CreateUserDeptStoreTx(ctx context.Context, tx *sql.Tx, tenantID int64, actorID int64, req userdeptdto.CreateUserDeptDTO) (*userdeptdto.UserDeptResponseDTO, error)
+	GetByIDStore(ctx context.Context, tenantID int64, id int64) (*userdeptdto.UserDeptResponseDTO, error)
 }

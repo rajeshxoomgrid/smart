@@ -11,7 +11,7 @@ import (
 // Uses *sql.DB
 // ============================================================
 
-func (s *UserDeptStore) GetByID(
+func (s *UserDeptStore) GetByIDStore(
 	ctx context.Context,
 	tenantID int64,
 	id int64,

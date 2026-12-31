@@ -12,5 +12,5 @@ func (s *UserDeptService) GetByIDUserDeptService(ctx context.Context, tenantID, 
 		return nil, errors.New("Invalid Tenant or ID")
 	}
 
-	return s.UserDeptStore.GetByID(ctx, tenantID, id)
+	return s.UserDeptStore.GetByIDStore(ctx, tenantID, id)
 }
