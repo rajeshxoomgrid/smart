@@ -18,7 +18,7 @@ import (
 // // GET
 // // ============================================================
 
-func (s *DeptService) GetDeptByID(
+func (s *DeptService) GetDeptByIDService(
 	ctx context.Context,
 	id int64,
 ) (*deptdto.Department, error) {
@@ -27,10 +27,7 @@ func (s *DeptService) GetDeptByID(
 		return nil, ErrInvalidID
 	}
 
-	return s.DeptStore.GetDeptByID(
-		ctx,
-		id,
-	)
+	return s.DeptStore.GetDeptByIDStore(ctx, id)
 }
 
 func (s *DeptService) GetByName(

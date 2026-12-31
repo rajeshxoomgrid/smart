@@ -522,3 +522,40 @@ func (h *Handler) VerifyOnlyTenantUser(w http.ResponseWriter, r *http.Request) {
 	})
 
 }
+
+func (h *Handler) GetOnlyUserDetails(w http.ResponseWriter, r *http.Request) {
+
+	ctx := r.Context()
+
+	// Get authenticated user claims from context
+	claims, ok := auth.GetUserClaimsFromContext(ctx)
+	if !ok || claims == nil {
+		http.Error(w, "unauthorized user", http.StatusUnauthorized)
+		return
+	}
+
+	// Call service
+	user, err := h.Service.GetOnlyUserDetails(ctx, claims)
+	if err != nil {
+		if err.Error() == "user not found" {
+			http.Error(w, "user not found", http.StatusNotFound)
+			return
+		}
+
+		http.Error(w, "failed to fetch user details", http.StatusInternalServerError)
+		return
+	}
+
+	if user == nil {
+		http.Error(w, "user not found", http.StatusNotFound)
+		return
+	}
+
+	// Return JSON response
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+
+	if err := json.NewEncoder(w).Encode(user); err != nil {
+		return
+	}
+}

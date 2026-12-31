@@ -46,7 +46,7 @@ func NewModule(db *sql.DB) *Module {
 		userStore,
 		users.RoleProvider(roleService),
 		tenantStore,
-		deptStore,
+		deptService,
 		userDeptStore,
 	)
 

@@ -35,6 +35,7 @@ func (m *Module) Router() chi.Router {
 		r.Delete("/deleteuser/{tenant_id}/user/{employee_id}", m.Handler.DeleteTenantUser)
 		r.Get("/unverifieduser", m.Handler.GetUnVerifiedTenantUser)
 		r.Get("/allusers", m.Handler.GetAllTenantUsers)
+		r.Get("/onlyuser", m.Handler.GetOnlyUserDetails)
 
 	})
 	return r

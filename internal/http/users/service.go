@@ -746,3 +746,65 @@ func (s *Service) CreateTenantUserServiceTx(ctx context.Context, claims *auth.Us
 	}, nil
 
 }
+
+func (s *Service) GetOnlyUserDetails(
+	ctx context.Context,
+	claims *auth.UserClaims,
+) (*OnlyUserDetailResponse, error) {
+
+	// Validate JWT claims
+	if claims == nil {
+		return nil, errors.New("unauthorized user")
+	}
+
+	if claims.UserID <= 0 {
+		return nil, errors.New("invalid user ID")
+	}
+
+	// Fetch user details using authenticated user ID
+	user, err := s.Store.GetUserDetailByID(ctx, claims.UserID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Handle user not found
+	if user == nil {
+		return nil, errors.New("user not found")
+	}
+
+	result, err := s.UserDeptProvider.GetByIDStore(ctx, claims.TenantID, claims.UserID)
+	fmt.Println("=========================================================================")
+	fmt.Println(result.DepartmentID)
+	fmt.Println("=========================================================================")
+
+	test, err := s.DeptProvider.GetDeptByIDService(ctx, result.DepartmentID)
+
+	fmt.Println("=========================================================================")
+	fmt.Println(test.Department)
+	fmt.Println("=========================================================================")
+	// Prepare response
+	resp := &CreateUserResponse{
+		ID:         user.ID,
+		TenantID:   user.TenantID,
+		RoleID:     user.RoleID,
+		EmployeeID: user.EmployeeID,
+		UserName:   user.UserName,
+		Phone:      user.Phone,
+		Email:      user.Email,
+		IsVerified: user.IsVerified,
+		IsActive:   user.IsActive,
+		DeptID:     user.DeptID,
+		IsDeleted:  user.IsDeleted,
+		DeletedBy:  user.DeletedBy,
+		CreatedBy:  user.CreatedBy,
+		UpdatedBy:  user.UpdatedBy,
+	}
+
+	response := &OnlyUserDetailResponse{
+		User:       *resp,
+		Role:       claims.Role,
+		Department: test.Department,
+	}
+
+	return response, nil
+}

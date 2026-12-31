@@ -87,8 +87,8 @@ type CreateUserResponse struct {
 	DeptID     int64   `json:"dept_id"`
 	IsDeleted  bool    `json:"is_deleted"`
 	DeletedBy  *int64  `json:"deleted_by"`
-	CreatedBy  int64   `json:"created_by"`
-	UpdatedBy  int64   `json:"updated_by"`
+	CreatedBy  *int64  `json:"created_by"`
+	UpdatedBy  *int64  `json:"updated_by"`
 }
 
 // Token Payload
@@ -140,4 +140,10 @@ type NewUserCreationRequest struct {
 type NewUserResponse struct {
 	User             UserResponseDTO
 	UserDeptResponse userdeptdto.UserDeptResponseDTO
+}
+
+type OnlyUserDetailResponse struct {
+	User       CreateUserResponse
+	Role       string `json:"user_role"`
+	Department string `json:"department"`
 }
