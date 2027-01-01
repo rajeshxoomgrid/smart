@@ -15,7 +15,9 @@ Handler Index
 // Imports
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -523,39 +525,75 @@ func (h *Handler) VerifyOnlyTenantUser(w http.ResponseWriter, r *http.Request) {
 
 }
 
-func (h *Handler) GetOnlyUserDetails(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) GetOnlyUserDetails(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
 
 	ctx := r.Context()
 
-	// Get authenticated user claims from context
+	// 1. Get authenticated claims
 	claims, ok := auth.GetUserClaimsFromContext(ctx)
+
 	if !ok || claims == nil {
-		http.Error(w, "unauthorized user", http.StatusUnauthorized)
+		http.Error(
+			w,
+			"unauthorized user",
+			http.StatusUnauthorized,
+		)
 		return
 	}
 
-	// Call service
+	// 2. Call service
 	user, err := h.Service.GetOnlyUserDetails(ctx, claims)
+
 	if err != nil {
-		if err.Error() == "user not found" {
-			http.Error(w, "user not found", http.StatusNotFound)
-			return
+		fmt.Printf(
+			"GetOnlyUserDetails SERVICE ERROR: %+v\n",
+			err,
+		)
+
+		switch {
+		case errors.Is(err, context.Canceled):
+			http.Error(w, "request cancelled", http.StatusRequestTimeout)
+
+		case err.Error() == "user not found",
+			err.Error() == "user department not found",
+			err.Error() == "department not found":
+			http.Error(w, err.Error(), http.StatusNotFound)
+
+		case err.Error() == "unauthorized user",
+			err.Error() == "invalid user ID",
+			err.Error() == "invalid tenant ID":
+			http.Error(w, err.Error(), http.StatusUnauthorized)
+
+		default:
+			http.Error(
+				w,
+				"failed to fetch user details",
+				http.StatusInternalServerError,
+			)
 		}
 
-		http.Error(w, "failed to fetch user details", http.StatusInternalServerError)
 		return
 	}
 
+	// 3. Validate response
 	if user == nil {
-		http.Error(w, "user not found", http.StatusNotFound)
+		http.Error(
+			w,
+			"user not found",
+			http.StatusNotFound,
+		)
 		return
 	}
 
-	// Return JSON response
+	// 4. Return JSON response
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 
 	if err := json.NewEncoder(w).Encode(user); err != nil {
+		fmt.Printf("JSON RESPONSE ERROR: %+v\n", err)
 		return
 	}
 }

@@ -752,7 +752,7 @@ func (s *Service) GetOnlyUserDetails(
 	claims *auth.UserClaims,
 ) (*OnlyUserDetailResponse, error) {
 
-	// Validate JWT claims
+	// 1. Validate JWT claims
 	if claims == nil {
 		return nil, errors.New("unauthorized user")
 	}
@@ -761,28 +761,72 @@ func (s *Service) GetOnlyUserDetails(
 		return nil, errors.New("invalid user ID")
 	}
 
-	// Fetch user details using authenticated user ID
-	user, err := s.Store.GetUserDetailByID(ctx, claims.UserID)
-	if err != nil {
-		return nil, err
+	if claims.TenantID <= 0 {
+		return nil, errors.New("invalid tenant ID")
 	}
 
-	// Handle user not found
+	fmt.Println("========== GET ONLY USER DETAILS ==========")
+	fmt.Printf(
+		"Claims UserID: %d, TenantID: %d\n",
+		claims.UserID,
+		claims.TenantID,
+	)
+
+	// 2. Fetch user details
+	user, err := s.Store.GetUserDetailByID(ctx, claims.UserID)
+	if err != nil {
+		fmt.Printf("USER LOOKUP ERROR: %+v\n", err)
+		return nil, fmt.Errorf("failed to fetch user details: %w", err)
+	}
+
 	if user == nil {
+		fmt.Println("USER LOOKUP: User not found")
 		return nil, errors.New("user not found")
 	}
 
-	result, err := s.UserDeptProvider.GetByIDStore(ctx, claims.TenantID, claims.UserID)
-	fmt.Println("=========================================================================")
-	fmt.Println(result.DepartmentID)
-	fmt.Println("=========================================================================")
+	fmt.Printf("STEP 1 SUCCESS - USER: %+v\n", user)
 
-	test, err := s.DeptProvider.GetDeptByIDService(ctx, result.DepartmentID)
+	// 3. Fetch user department
+	userDept, err := s.UserDeptProvider.GetByIDStore(
+		ctx,
+		claims.TenantID,
+		claims.UserID,
+	)
+	if err != nil {
+		fmt.Printf("USER DEPARTMENT LOOKUP ERROR: %+v\n", err)
+		return nil, fmt.Errorf("failed to fetch user department: %w", err)
+	}
 
-	fmt.Println("=========================================================================")
-	fmt.Println(test.Department)
-	fmt.Println("=========================================================================")
-	// Prepare response
+	if userDept == nil {
+		fmt.Println("USER DEPARTMENT: Record not found")
+		return nil, errors.New("user department not found")
+	}
+
+	fmt.Printf("STEP 2 SUCCESS - USER DEPARTMENT: %+v\n", userDept)
+
+	// Validate department ID
+	if userDept.DepartmentID <= 0 {
+		return nil, errors.New("invalid department ID")
+	}
+
+	// 4. Fetch department details
+	dept, err := s.DeptProvider.GetDeptByIDService(
+		ctx,
+		userDept.DepartmentID,
+	)
+	if err != nil {
+		fmt.Printf("DEPARTMENT LOOKUP ERROR: %+v\n", err)
+		return nil, fmt.Errorf("failed to fetch department details: %w", err)
+	}
+
+	if dept == nil {
+		fmt.Println("DEPARTMENT: Record not found")
+		return nil, errors.New("department not found")
+	}
+
+	fmt.Printf("STEP 3 SUCCESS - DEPARTMENT: %+v\n", dept)
+
+	// 5. Prepare user response
 	resp := &CreateUserResponse{
 		ID:         user.ID,
 		TenantID:   user.TenantID,
@@ -800,11 +844,15 @@ func (s *Service) GetOnlyUserDetails(
 		UpdatedBy:  user.UpdatedBy,
 	}
 
+	// 6. Final response
 	response := &OnlyUserDetailResponse{
 		User:       *resp,
 		Role:       claims.Role,
-		Department: test.Department,
+		Department: dept.Department,
 	}
+
+	fmt.Println("STEP 4 SUCCESS - RESPONSE PREPARED")
+	fmt.Println("==========================================")
 
 	return response, nil
 }
