@@ -792,6 +792,10 @@ func (s *Service) GetOnlyUserDetails(
 		claims.TenantID,
 		claims.UserID,
 	)
+
+	fmt.Println("=================================User Department=============================================")
+	fmt.Println(userDept)
+	fmt.Println("=============================================================================================")
 	if err != nil {
 		fmt.Printf("USER DEPARTMENT LOOKUP ERROR: %+v\n", err)
 		return nil, fmt.Errorf("failed to fetch user department: %w", err)

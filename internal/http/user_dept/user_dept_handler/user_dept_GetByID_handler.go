@@ -26,7 +26,7 @@ func (h *UserDeptHandler) GetByIDUserDeptHandler(w http.ResponseWriter, r *http.
 	}
 
 	//2. Validate
-
+	//
 	role := claims.Role
 
 	if !auth.IsTenatAdminRole(role) {

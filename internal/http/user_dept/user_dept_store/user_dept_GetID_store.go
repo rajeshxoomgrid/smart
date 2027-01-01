@@ -11,17 +11,13 @@ import (
 // Uses *sql.DB
 // ============================================================
 
-func (s *UserDeptStore) GetByIDStore(
-	ctx context.Context,
-	tenantID int64,
-	id int64,
-) (*userdeptdto.UserDeptResponseDTO, error) {
+func (s *UserDeptStore) GetByIDStore(ctx context.Context, tenantID int64, userID int64) (*userdeptdto.UserDeptResponseDTO, error) {
 
 	query := `
         SELECT ` + selectColumns + `
         FROM public.user_department
         WHERE tenant_id = $1
-          AND id = $2
+          AND user_id = $2
           AND is_deleted = FALSE
     `
 
@@ -30,7 +26,7 @@ func (s *UserDeptStore) GetByIDStore(
 			ctx,
 			query,
 			tenantID,
-			id,
+			userID,
 		),
 	)
 }
